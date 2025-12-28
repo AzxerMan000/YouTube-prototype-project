@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VideoHub - Working Prototype</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #0f0f0f;
+            color: #fff;
+        }
+
+        /* Header */
+        .header {
+            background: #212121;
+            padding: 0.75rem 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #fff;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .logo-icon {
+            background: linear-gradient(135deg, #ff0000, #cc0000);
+            padding: 0.5rem 0.75rem;
+            border-radius: 8px;
+        }
+
+        .header-center {
+            flex: 0 1 600px;
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .search-box {
+            flex: 1;
+            display: flex;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 0.75rem 1rem;
+            border: 1px solid #303030;
+            background: #121212;
+            color: #fff;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1rem;
+            border-radius: 40px 0 0 40px;
+            outline: none;
+        }
+
+        .search-input:focus {
+            border-color: #3ea6ff;
+        }
+
+        .search-btn {
+            padding: 0.75rem 1.5rem;
+            background: #303030;
+            border: 1px solid #303030;
+            color: #fff;
+            cursor: pointer;
+            border-radius: 0 40px 40px 0;
+            transition: background 0.2s;
+        }
+
+        .search-btn:hover {
+            background: #3f3f3f;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .upload-btn {
+            padding: 0.5rem 1rem;
+            background: #3ea6ff;
+            border: none;
+            color: #fff;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 500;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .upload-btn:hover {
+            background: #2d8ed8;
+        }
+
+        /* Main Content */
+        .content {
+            padding: 2rem 1.5rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .video-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 2rem;
+        }
+
+        .video-card {
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .video-card:hover {
+            transform: scale(1.02);
+        }
+
+        .video-thumbnail {
+            width: 100%;
+            aspect-ratio: 16/9;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 12px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+        }
+
+        .video-info {
+            display: flex;
+            gap: 0.75rem;
+            margin-top: 0.75rem;
+        }
+
+        .channel-pic {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .video-details h3 {
+            font-size: 0.95rem;
+            font-weight: 500;
+            line-height: 1.4;
+            margin-bottom: 0.25rem;
+        }
+
+        .video-meta {
+            font-size: 0.85rem;
+            color: #aaa;
+        }
+
+        .views {
+            margin-top: 0.25rem;
+        }
+
+        .like-btn {
+            margin-top: 0.5rem;
+            padding: 0.4rem 1rem;
+            background: #303030;
+            border: none;
+            color: #fff;
+            border-radius: 20px;
+            cursor: pointer;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.85rem;
+            transition: background 0.2s;
+        }
+
+        .like-btn:hover {
+            background: #3f3f3f;
+        }
+
+        .like-btn.liked {
+            background: #3ea6ff;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 200;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: #212121;
+            border-radius: 12px;
+            padding: 2rem;
+            max-width: 800px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-header h2 {
+            font-size: 1.5rem;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: #fff;
+            font-size: 2rem;
+            cursor: pointer;
+            padding: 0;
+            line-height: 1;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.75rem;
+            background: #121212;
+            border: 1px solid #303030;
+            color: #fff;
+            font-family: 'Poppins', sans-serif;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 1rem;
+            background: #3ea6ff;
+            border: none;
+            color: #fff;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            font-size: 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .submit-btn:hover {
+            background: #2d8ed8;
+        }
+
+        /* Video Player Modal */
+        .player-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 200;
+            padding: 2rem;
+        }
+
+        .player-modal.active {
+            display: block;
+        }
+
+        .player-content {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .player-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .player-video {
+            width: 100%;
+            aspect-ratio: 16/9;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 5rem;
+            margin-bottom: 1rem;
+        }
+
+        .player-info {
+            background: #212121;
+            padding: 1.5rem;
+            border-radius: 12px;
+        }
+
+        .player-title {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .player-stats {
+            display: flex;
+            gap: 2rem;
+            color: #aaa;
+            margin-bottom: 1rem;
+        }
+
+        .notification {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #3ea6ff;
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translate(-50%, 100px);
+                opacity: 0;
+            }
+            to {
+                transform: translate(-50%, 0);
+                opacity: 1;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .video-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-left">
+            <div class="logo" onclick="loadHomePage()">
+                <span class="logo-icon">▶</span>
+                <span>VideoHub</span>
+            </div>
+        </div>
+        <div class="header-center">
+            <div class="search-box">
+                <input type="text" class="search-input" id="searchInput" placeholder="Search videos...">
+                <button class="search-btn" onclick="searchVideos()">🔍</button>
+            </div>
+        </div>
+        <div class="header-right">
+            <button class="upload-btn" onclick="openUploadModal()">+ Upload Video</button>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="content">
+        <div class="video-grid" id="videoGrid"></div>
+    </main>
+
+    <!-- Upload Modal -->
+    <div class="modal" id="uploadModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Upload Video</h2>
+                <button class="close-btn" onclick="closeUploadModal()">×</button>
+            </div>
+            <form onsubmit="uploadVideo(event)">
+                <div class="form-group">
+                    <label>Video Title</label>
+                    <input type="text" id="videoTitle" required placeholder="Enter video title">
+                </div>
+                <div class="form-group">
+                    <label>Channel Name</label>
+                    <input type="text" id="channelName" required placeholder="Enter channel name">
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="videoDescription" placeholder="Enter video description"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Video Icon (emoji)</label>
+                    <input type="text" id="videoIcon" maxlength="2" placeholder="🎥">
+                </div>
+                <button type="submit" class="submit-btn">Upload Video</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Video Player Modal -->
+    <div class="player-modal" id="playerModal">
+        <div class="player-content">
+            <div class="player-header">
+                <h2 id="playerTitle"></h2>
+                <button class="close-btn" onclick="closePlayer()">×</button>
+            </div>
+            <div class="player-video" id="playerVideo"></div>
+            <div class="player-info">
+                <div class="player-stats">
+                    <span id="playerViews"></span>
+                    <span id="playerChannel"></span>
+                </div>
+                <button class="like-btn" id="playerLikeBtn" onclick="toggleLike()">👍 Like</button>
+                <p id="playerDescription" style="margin-top: 1rem; color: #aaa;"></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let videos = [];
+        let currentVideoId = null;
+
+        // Sample videos
+        const sampleVideos = [
+            { id: 1, title: "Amazing Web Development Tutorial", channel: "John's Channel", icon: "🎥", views: 0, likes: 0, description: "Learn web development from scratch!" },
+            { id: 2, title: "Modern UI Design Trends 2024", channel: "Sarah Design", icon: "🎨", views: 0, likes: 0, description: "Explore the latest design trends" },
+            { id: 3, title: "Building Your First React App", channel: "Mike Codes", icon: "🚀", views: 0, likes: 0, description: "Step by step React tutorial" }
+        ];
+
+        // Initialize
+        function init() {
+            const saved = JSON.parse(localStorage.getItem('videos') || '[]');
+            videos = saved.length > 0 ? saved : sampleVideos;
+            saveVideos();
+            renderVideos();
+        }
+
+        function saveVideos() {
+            localStorage.setItem('videos', JSON.stringify(videos));
+        }
+
+        function renderVideos(filter = '') {
+            const grid = document.getElementById('videoGrid');
+            const filtered = filter 
+                ? videos.filter(v => v.title.toLowerCase().includes(filter.toLowerCase()) || 
+                                    v.channel.toLowerCase().includes(filter.toLowerCase()))
+                : videos;
+
+            grid.innerHTML = filtered.map(video => `
+                <div class="video-card" onclick="playVideo(${video.id})">
+                    <div class="video-thumbnail">
+                        ${video.icon || '🎥'}
+                    </div>
+                    <div class="video-info">
+                        <div class="channel-pic">${video.channel[0]}</div>
+                        <div class="video-details">
+                            <h3>${video.title}</h3>
+                            <div class="video-meta">
+                                <div>${video.channel}</div>
+                                <div class="views">${video.views} views • ${video.likes} likes</div>
+                            </div>
+                            <button class="like-btn ${video.liked ? 'liked' : ''}" 
+                                    onclick="event.stopPropagation(); quickLike(${video.id})">
+                                👍 ${video.liked ? 'Liked' : 'Like'}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function openUploadModal() {
+            document.getElementById('uploadModal').classList.add('active');
+        }
+
+        function closeUploadModal() {
+            document.getElementById('uploadModal').classList.remove('active');
+            document.getElementById('videoTitle').value = '';
+            document.getElementById('channelName').value = '';
+            document.getElementById('videoDescription').value = '';
+            document.getElementById('videoIcon').value = '';
+        }
+
+        function uploadVideo(e) {
+            e.preventDefault();
+            const newVideo = {
+                id: Date.now(),
+                title: document.getElementById('videoTitle').value,
+                channel: document.getElementById('channelName').value,
+                description: document.getElementById('videoDescription').value,
+                icon: document.getElementById('videoIcon').value || '🎥',
+                views: 0,
+                likes: 0,
+                liked: false
+            };
+            videos.unshift(newVideo);
+            saveVideos();
+            renderVideos();
+            closeUploadModal();
+            showNotification('Video uploaded successfully! 🎉');
+        }
+
+        function playVideo(id) {
+            const video = videos.find(v => v.id === id);
+            if (!video) return;
+
+            video.views++;
+            currentVideoId = id;
+            saveVideos();
+            renderVideos();
+
+            document.getElementById('playerTitle').textContent = video.title;
+            document.getElementById('playerVideo').textContent = video.icon || '🎥';
+            document.getElementById('playerViews').textContent = `${video.views} views`;
+            document.getElementById('playerChannel').textContent = video.channel;
+            document.getElementById('playerDescription').textContent = video.description;
+            document.getElementById('playerLikeBtn').textContent = video.liked ? '👍 Liked' : '👍 Like';
+            document.getElementById('playerLikeBtn').className = video.liked ? 'like-btn liked' : 'like-btn';
+            document.getElementById('playerModal').classList.add('active');
+        }
+
+        function closePlayer() {
+            document.getElementById('playerModal').classList.remove('active');
+            currentVideoId = null;
+        }
+
+        function toggleLike() {
+            if (!currentVideoId) return;
+            const video = videos.find(v => v.id === currentVideoId);
+            if (!video) return;
+
+            if (video.liked) {
+                video.likes--;
+                video.liked = false;
+            } else {
+                video.likes++;
+                video.liked = true;
+            }
+
+            saveVideos();
+            renderVideos();
+            playVideo(currentVideoId);
+        }
+
+        function quickLike(id) {
+            const video = videos.find(v => v.id === id);
+            if (!video) return;
+
+            if (video.liked) {
+                video.likes--;
+                video.liked = false;
+            } else {
+                video.likes++;
+                video.liked = true;
+            }
+
+            saveVideos();
+            renderVideos();
+        }
+
+        function searchVideos() {
+            const query = document.getElementById('searchInput').value;
+            renderVideos(query);
+        }
+
+        function loadHomePage() {
+            document.getElementById('searchInput').value = '';
+            renderVideos();
+        }
+
+        function showNotification(message) {
+            const notification = document.createElement('div');
+            notification.className = 'notification';
+            notification.textContent = message;
+            document.body.appendChild(notification);
+
+            setTimeout(() => {
+                notification.style.animation = 'slideUp 0.3s ease reverse';
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+
+        // Start the app
+        init();
+
+        // Search on Enter key
+        document.getElementById('searchInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') searchVideos();
+        });
+    </script>
+</body>
+  </html>
